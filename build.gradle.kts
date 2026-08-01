@@ -20,6 +20,15 @@ java {
 }
 
 tasks {
+    shadowJar {
+        mergeServiceFiles()
+        minimize()
+    }
+
+    jar {
+        enabled = false
+    }
+
     build {
         dependsOn(shadowJar)
     }
