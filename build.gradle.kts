@@ -1,6 +1,7 @@
 plugins {
     id("java-library")
     id("com.gradleup.shadow") version "9.6.1"
+    kotlin("jvm")
 }
 
 repositories {
@@ -10,6 +11,8 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.1.1.build.+")
+    compileOnly(files("lib/paper.jar"))
+    implementation(files("lib/mapling.jar"))
 }
 
 java {
@@ -27,4 +30,7 @@ tasks {
             expand(props)
         }
     }
+}
+kotlin {
+    jvmToolchain(25)
 }
