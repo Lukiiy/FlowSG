@@ -6,6 +6,7 @@ import io.papermc.paper.datacomponent.item.FoodProperties
 import me.lukiiy.survivalGames.SurvivalGames
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
+import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import java.util.concurrent.ThreadLocalRandom
@@ -20,47 +21,108 @@ object Loot {
         editPersistentDataContainer { it.set(KEY, PersistentDataType.BOOLEAN, true) }
     }
 
-    private fun mat(vararg items: Material) = items[rng.nextInt(items.size)]
+    data class Entry(val item: ItemStack, val weight: Int, val range: IntRange = IntRange(1, 1)) {
+        fun roll(): ItemStack {
+            val count = if (range.first == range.last) range.first else rng.nextInt(range.first, range.last + 1)
 
-    fun chest(includeSoup: Boolean): List<ItemStack> {
-        val loot = mutableListOf<ItemStack>()
-
-        if (rng.nextInt(3) == 0) loot.add(ItemStack.of(mat(Material.WOODEN_SWORD, Material.STONE_SWORD, Material.GOLDEN_SWORD)))
-        if (rng.nextInt(4) == 0) loot.add(ItemStack.of(mat(Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS, Material.CHAINMAIL_HELMET, Material.GOLDEN_HELMET)))
-        if (rng.nextBoolean()) loot.add(ItemStack.of(mat(Material.BREAD, Material.APPLE, Material.CARROT, Material.COOKED_PORKCHOP), 1 + rng.nextInt(4)))
-        if (rng.nextInt(3) == 0) loot.add(ItemStack.of(Material.ARROW, 3 + rng.nextInt(6)))
-        if (rng.nextInt(5) == 0) loot.add(ItemStack.of(Material.BOW))
-        if (rng.nextInt(4) == 0) loot.add(ItemStack.of(Material.STRING, 1 + rng.nextInt(3)))
-        if (rng.nextInt(4) == 0) loot.add(ItemStack.of(Material.STICK, 1 + rng.nextInt(2)))
-        if (rng.nextInt(6) == 0) loot.add(ItemStack.of(Material.FLINT))
-        if (rng.nextInt(8) == 0) loot.add(ItemStack.of(Material.IRON_INGOT, 1 + rng.nextInt(2)))
-        if (rng.nextInt(10) == 0) loot.add(ItemStack.of(Material.GOLDEN_APPLE))
-        if (includeSoup && rng.nextInt(6) == 0) loot.add(SOUP)
-        if (rng.nextInt(5) == 0) loot.add(ItemStack.of(Material.EGG, 1 + rng.nextInt(3)))
-
-        if (loot.isEmpty()) loot.add(ItemStack.of(Material.STICK))
-
-        return loot
+            return item.clone().apply { amount = count }
+        }
     }
 
-    fun center(includeSoup: Boolean): List<ItemStack> {
-        val loot = mutableListOf<ItemStack>()
+    private val NORMAL = listOf(
+        Entry(ItemStack.of(Material.STICK), 14),
+        Entry(ItemStack.of(Material.BREAD), 12, 1..3),
+        Entry(ItemStack.of(Material.APPLE), 12, 1..2),
+        Entry(ItemStack.of(Material.CARROT), 10, 1..1),
+        Entry(ItemStack.of(Material.WOODEN_SWORD), 9),
+        Entry(ItemStack.of(Material.STONE_SWORD), 8),
+        Entry(ItemStack.of(Material.STONE_AXE), 7),
+        Entry(ItemStack.of(Material.LEATHER_HELMET), 9),
+        Entry(ItemStack.of(Material.LEATHER_CHESTPLATE), 9),
+        Entry(ItemStack.of(Material.LEATHER_LEGGINGS), 8),
+        Entry(ItemStack.of(Material.LEATHER_BOOTS), 8),
+        Entry(ItemStack.of(Material.CHAINMAIL_HELMET), 6),
+        Entry(ItemStack.of(Material.CHAINMAIL_BOOTS), 6),
+        Entry(ItemStack.of(Material.STRING), 9, 1..3),
+        Entry(ItemStack.of(Material.FLINT), 7, 1..2),
+        Entry(ItemStack.of(Material.FISHING_ROD), 5),
+        Entry(ItemStack.of(Material.BOW), 5),
+        Entry(ItemStack.of(Material.ARROW), 6, 2..5),
+        Entry(ItemStack.of(Material.COMPASS), 4),
+        Entry(ItemStack.of(Material.IRON_INGOT), 3, 1..2),
+        Entry(ItemStack.of(Material.GOLDEN_HELMET), 3),
+        Entry(ItemStack.of(Material.GOLDEN_APPLE), 2),
+        Entry(ItemStack.of(Material.EGG),2, 1..3),
+        Entry(SOUP.clone(), 5)
+    )
 
-        loot.add(ItemStack.of(mat(Material.IRON_SWORD, Material.DIAMOND_SWORD)))
-        loot.add(ItemStack.of(mat(Material.IRON_HELMET, Material.DIAMOND_HELMET)))
-        loot.add(ItemStack.of(mat(Material.IRON_CHESTPLATE, Material.DIAMOND_CHESTPLATE)))
-        loot.add(ItemStack.of(mat(Material.IRON_LEGGINGS, Material.DIAMOND_LEGGINGS)))
-        loot.add(ItemStack.of(mat(Material.IRON_BOOTS, Material.DIAMOND_BOOTS)))
-        loot.add(ItemStack.of(Material.BOW))
-        loot.add(ItemStack.of(Material.ARROW, 8 + rng.nextInt(8)))
-        loot.add(ItemStack.of(Material.GOLDEN_APPLE, 1 + rng.nextInt(2)))
-        if (rng.nextBoolean()) loot.add(ItemStack.of(Material.ENCHANTED_GOLDEN_APPLE))
-        loot.add(ItemStack.of(Material.COOKED_BEEF, 3 + rng.nextInt(5)))
-        if (rng.nextBoolean()) loot.add(ItemStack.of(Material.FLINT_AND_STEEL))
-        if (rng.nextInt(3) == 0) loot.add(ItemStack.of(Material.ENDER_PEARL, 1 + rng.nextInt(2)))
-        if (rng.nextBoolean()) loot.add(ItemStack.of(Material.EXPERIENCE_BOTTLE, 2 + rng.nextInt(5)))
-        if (includeSoup) loot.add(SOUP)
+    val MID = listOf(
+        Entry(ItemStack.of(Material.IRON_SWORD), 10),
+        Entry(ItemStack.of(Material.DIAMOND_SWORD), 6),
+        Entry(ItemStack.of(Material.IRON_HELMET), 9),
+        Entry(ItemStack.of(Material.IRON_CHESTPLATE), 9),
+        Entry(ItemStack.of(Material.IRON_LEGGINGS), 9),
+        Entry(ItemStack.of(Material.IRON_BOOTS), 9),
+        Entry(ItemStack.of(Material.DIAMOND_HELMET), 5),
+        Entry(ItemStack.of(Material.DIAMOND_CHESTPLATE), 5),
+        Entry(ItemStack.of(Material.DIAMOND_LEGGINGS), 5),
+        Entry(ItemStack.of(Material.DIAMOND_BOOTS), 5),
+        Entry(ItemStack.of(Material.BOW), 8),
+        Entry(ItemStack.of(Material.ARROW), 9, 4..10),
+        Entry(ItemStack.of(Material.GOLDEN_APPLE), 9, 2..4),
+        Entry(ItemStack.of(Material.ENCHANTED_GOLDEN_APPLE), 2),
+        Entry(ItemStack.of(Material.COOKED_BEEF), 8, 2..4),
+        Entry(ItemStack.of(Material.FLINT_AND_STEEL), 6),
+        Entry(ItemStack.of(Material.TNT), 7, 2..5),
+        Entry(ItemStack.of(Material.EXPERIENCE_BOTTLE), 4, 2..6),
+        Entry(ItemStack.of(Material.DIAMOND), 4),
+        Entry(ItemStack.of(Material.ANVIL), 3),
+        Entry(ItemStack.of(Material.CRAFTING_TABLE), 3),
+        Entry(SOUP.clone(), 7)
+    )
 
-        return loot
+    private fun pick(pool: List<Entry>): ItemStack {
+        val total = pool.sumOf { it.weight }
+        var roll = rng.nextInt(total)
+
+        for (e in pool) {
+            if (roll < e.weight) return e.roll()
+            roll -= e.weight
+        }
+
+        return pool.last().roll()
     }
+
+    private fun apply(inventory: Inventory, pool: List<Entry>, rolls: Int) {
+        val items = mutableListOf<ItemStack>()
+
+        repeat(rolls) { items.add(pick(pool)) }
+
+        val slots = (0 until inventory.size).shuffled().iterator()
+
+        for (item in items) {
+            if (!slots.hasNext()) break
+
+            inventory.setItem(slots.next(), item)
+        }
+    }
+
+    fun List<Entry>.getRandomLoot(): ItemStack? {
+        val totalWeight = this.sumOf { it.weight }
+        if (totalWeight <= 0) return null
+
+        var value = rng.nextInt(totalWeight)
+
+        for (entry in this) {
+            if (value < entry.weight) return entry.roll()
+
+            value -= entry.weight
+        }
+
+        return null
+    }
+
+    fun fillChest(inventory: Inventory) = apply(inventory, NORMAL, 3 + rng.nextInt(3))
+
+    fun fillCenter(inventory: Inventory) = apply(inventory, MID, 5 + rng.nextInt(3))
 }
