@@ -1,0 +1,15 @@
+name: SurvivalGames
+description: $description
+version: '${version}'
+
+main: me.lukiiy.survivalGames.SurvivalGames
+api-version: '26.1.1'
+load: POSTWORLD
+
+authors: [ Lukiiy ]
+
+dependencies:
+  server:
+    Flow:
+      load: BEFORE
+      join-classpath: true
