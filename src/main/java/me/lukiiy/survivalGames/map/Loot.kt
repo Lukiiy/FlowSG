@@ -29,7 +29,7 @@ object Loot {
         }
     }
 
-    private val NORMAL = listOf(
+    val NORMAL = listOf(
         Entry(ItemStack.of(Material.STICK), 14),
         Entry(ItemStack.of(Material.BREAD), 12, 1..3),
         Entry(ItemStack.of(Material.APPLE), 12, 1..2),
@@ -85,9 +85,10 @@ object Loot {
         val total = pool.sumOf { it.weight }
         var roll = rng.nextInt(total)
 
-        for (e in pool) {
-            if (roll < e.weight) return e.roll()
-            roll -= e.weight
+        for (entry in pool) {
+            if (roll < entry.weight) return entry.roll()
+
+            roll -= entry.weight
         }
 
         return pool.last().roll()
