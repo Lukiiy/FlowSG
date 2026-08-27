@@ -1,0 +1,96 @@
+package me.lukiiy.survivalGames
+
+import me.lukiiy.flow.FDefaults
+import me.lukiiy.flow.FUtils.asMini
+import me.lukiiy.flow.FlowPlayer
+import me.lukiiy.flow.component.BasePlayer
+import me.lukiiy.survivalGames.components.LastHit
+import org.bukkit.Bukkit
+import org.bukkit.entity.Entity
+import org.bukkit.entity.Player
+import org.bukkit.entity.Projectile
+import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
+import org.bukkit.event.block.BlockBreakEvent
+import org.bukkit.event.block.BlockPlaceEvent
+import org.bukkit.event.entity.EntityDamageByEntityEvent
+import org.bukkit.event.entity.EntityDamageEvent
+import org.bukkit.event.entity.PlayerDeathEvent
+import org.bukkit.event.player.PlayerMoveEvent
+
+class Listen(private val game: Game) : Listener {
+    @EventHandler
+    fun move(e: PlayerMoveEvent) {
+        if (!game.freeze.get()) return
+
+        val from = e.from
+        val to = e.to
+
+        if (from.x != to.x || from.y != to.y || from.z != to.z) {
+            e.isCancelled = true
+
+            e.to = from.clone().apply {
+                yaw = to.yaw
+                pitch = to.pitch
+            }
+        }
+    }
+
+    @EventHandler
+    fun damageByEntity(e: EntityDamageByEntityEvent) {
+        val victim = e.entity as? Player ?: return
+        val damager = resolveDamager(e.damager) ?: return
+        val victimFlow = flowPlayer(victim) ?: return
+
+        if (victimFlow.state != BasePlayer.State.PLAYING) return
+
+        if (damager is Player) {
+            flowPlayer(victim)?.let {
+                val existing = it.get(LastHit::class.java)
+
+                if (existing == null) it.attach(LastHit(damager.uniqueId)) else existing.update(damager.uniqueId)
+            }
+
+            if (!game.pvpEnabled.get()) {
+                e.isCancelled = true
+
+                damager.sendActionBar("PvP is disabled during the grace period!".asMini().color(FDefaults.RED))
+                return
+            }
+        }
+    }
+
+    @EventHandler
+    fun death(e: PlayerDeathEvent) {
+        val fp = flowPlayer(e.player) ?: return
+
+        val killer = fp.get(LastHit::class.java)?.get()?.let { Bukkit.getPlayer(it) }
+
+        game.eliminate(fp, killer)
+    }
+
+    @EventHandler
+    fun damage(e: EntityDamageEvent) {
+        if (e.entity !is Player) return
+
+        if (game.frozenDamage.get()) e.isCancelled = true
+    }
+
+    @EventHandler
+    fun blockBreak(e: BlockBreakEvent) {
+        if (flowPlayer(e.player) == null) e.isCancelled = true
+    }
+
+    @EventHandler
+    fun blockPlace(e: BlockPlaceEvent) {
+        if (flowPlayer(e.player) == null) e.isCancelled = true
+    }
+
+    private fun resolveDamager(entity: Entity): Entity? = when (entity) {
+        is Player -> entity
+        is Projectile -> entity.shooter as? Entity
+        else -> null
+    }
+
+    private fun flowPlayer(player: Player): FlowPlayer? = game.getPlayers().filterIsInstance<FlowPlayer>().firstOrNull { it.player == player }
+}
