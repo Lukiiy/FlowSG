@@ -19,4 +19,6 @@ class Entry : GameEntry("survivalgames", "Survival Games", ::Game, "Survival Gam
     val orderedSpawns: BooleanSetting = setting(BooleanSetting("orderedSpawns", "Ordered Spawns", "Spawns players in order instead of fully random (Map dependent)", false))
     val soupItem: BooleanSetting = setting(BooleanSetting("soupItem", "Soup Loot", "Include instant-heal soup", true))
     val gracePeriod: DoubleSetting = setting(DoubleSetting("grace", "Grace Period", "No PVP countdown", 0.0, 30.0, 0.0, 1.0))
+    val refillInterval: DoubleSetting = setting(DoubleSetting("refill", "Refill Delay (min)", "", 2.0, 5.0, 3.0, 1.0))
+    val showdownInterval: DoubleSetting = setting(DoubleSetting("showdown", "Showdown Delay (min)", "", 2.0, 30.0, 15.0, 1.0))
 }
