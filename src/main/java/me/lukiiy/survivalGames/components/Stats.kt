@@ -17,8 +17,6 @@ class Stats : GameComponent {
     var kills: Int = 0
         private set
 
-    fun addKill() = kills++
-
     fun finish(rank: Int) {
         if (ranking != 0) return
 
