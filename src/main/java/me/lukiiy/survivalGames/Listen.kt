@@ -78,12 +78,12 @@ class Listen(private val game: Game) : Listener {
 
     @EventHandler
     fun blockBreak(e: BlockBreakEvent) {
-        if (flowPlayer(e.player) == null) e.isCancelled = true
+        if (flowPlayer(e.player) != null) e.isCancelled = true
     }
 
     @EventHandler
     fun blockPlace(e: BlockPlaceEvent) {
-        if (flowPlayer(e.player) == null) e.isCancelled = true
+        if (flowPlayer(e.player) != null) e.isCancelled = true
     }
 
     private fun resolveDamager(entity: Entity): Entity? = when (entity) {
