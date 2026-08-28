@@ -13,7 +13,7 @@ import java.util.concurrent.ThreadLocalRandom
 
 object Loot {
     private val rng = ThreadLocalRandom.current()
-    val KEY: NamespacedKey = NamespacedKey(SurvivalGames.getInstance(), "item")
+    val KEY: NamespacedKey = NamespacedKey(SurvivalGames.instance, "item")
 
     val SOUP: ItemStack = ItemStack.of(Material.MUSHROOM_STEW).apply {
         setData(DataComponentTypes.CONSUMABLE, Consumable.consumable().hasConsumeParticles(true).consumeSeconds(.001f).build())

@@ -11,7 +11,7 @@ import net.kyori.adventure.text.format.TextColor
 
 class Entry : GameEntry("survivalgames", "Survival Games", ::Game, "Survival Games".asMini().color(TextColor.color(0xc4ff57))) {
     val map: CycleSetting<String> = setting(CycleSetting("map", "Map", "", source = {
-        val maps = SurvivalGames.getInstance().worldAdapter.listAvailableMaps().map { Option(it, ArenaAdapter.formatString(it)) }
+        val maps = SurvivalGames.instance.worldAdapter.listAvailableMaps().map { Option(it, ArenaAdapter.formatString(it)) }
 
         maps.ifEmpty { listOf(Option("none", "No maps available")) }
     }))

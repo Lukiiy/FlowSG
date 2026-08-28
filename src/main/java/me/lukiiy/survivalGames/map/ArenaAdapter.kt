@@ -35,7 +35,7 @@ class ArenaAdapter {
         val instance = Bukkit.getWorldContainer().toPath().resolve(name)
 
         return runCatching { copy(source, instance) }
-            .onFailure { SurvivalGames.getInstance().logger.severe("Failed to copy map ${folder.name}: ${it.message}") }
+            .onFailure { SurvivalGames.instance.logger.severe("Failed to copy map ${folder.name}: ${it.message}") }
             .mapCatching { WorldCreator(name).createWorld() ?: throw IllegalStateException() }
             .getOrElse {
                 runCatching { delete(instance) }
@@ -48,7 +48,7 @@ class ArenaAdapter {
         world.players.forEach { it.teleport(spawn) }
 
         val result = Bukkit.unloadWorld(world, false)
-        runCatching { delete(world.worldFolder.toPath()) }.onFailure { SurvivalGames.getInstance().logger.warning("Failed to delete temporary world ${world.name}: ${it.message}") }
+        runCatching { delete(world.worldFolder.toPath()) }.onFailure { SurvivalGames.instance.logger.warning("Failed to delete temporary world ${world.name}: ${it.message}") }
 
         return result
     }
