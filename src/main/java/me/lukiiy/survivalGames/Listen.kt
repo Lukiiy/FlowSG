@@ -51,7 +51,7 @@ class Listen(private val game: Game) : Listener {
                 if (existing == null) it.attach(LastHit(damager.uniqueId)) else existing.update(damager.uniqueId)
             }
 
-            if (!game.grace.get()) {
+            if (game.grace.get()) {
                 e.isCancelled = true
 
                 damager.sendActionBar("PvP is disabled during the grace period!".asMini().color(FDefaults.RED))
