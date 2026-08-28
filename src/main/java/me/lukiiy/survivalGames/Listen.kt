@@ -86,6 +86,11 @@ class Listen(private val game: Game) : Listener {
         if (flowPlayer(e.player) != null) e.isCancelled = true
     }
 
+    @EventHandler(priority = EventPriority.LOWEST)
+    fun consume(e: PlayerItemConsumeEvent) {
+        if (e.item.isSimilar(Loot.SOUP)) e.getPlayer().heal(7.0, EntityRegainHealthEvent.RegainReason.CUSTOM)
+    }
+
     private fun resolveDamager(entity: Entity): Entity? = when (entity) {
         is Player -> entity
         is Projectile -> entity.shooter as? Entity
