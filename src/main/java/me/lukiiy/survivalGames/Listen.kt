@@ -91,6 +91,14 @@ class Listen(private val game: Game) : Listener {
         if (flowPlayer(e.player) != null) e.isCancelled = true
     }
 
+    @EventHandler
+    fun expBottle(e: ExpBottleEvent) {
+        val shooter = e.entity.shooter as? Player ?: return
+        if (flowPlayer(shooter) == null) return
+
+        e.experience *= 3
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     fun consume(e: PlayerItemConsumeEvent) {
         if (e.item.isSimilar(Loot.SOUP)) e.getPlayer().heal(7.0, EntityRegainHealthEvent.RegainReason.CUSTOM)
