@@ -23,7 +23,7 @@ object Loot {
 
     val SOUP: ItemStack by lazy {
         ItemStack.of(Material.MUSHROOM_STEW).apply {
-            setData(DataComponentTypes.CONSUMABLE, Consumable.consumable().hasConsumeParticles(true).consumeSeconds(.001f).build())
+            setData(DataComponentTypes.CONSUMABLE, Consumable.consumable().hasConsumeParticles(true).consumeSeconds(.05f).build())
             setData(DataComponentTypes.FOOD, FoodProperties.food().canAlwaysEat(true).nutrition(4).saturation(1f).build())
             editPersistentDataContainer { it.set(KEY, PersistentDataType.BOOLEAN, true) }
         }
