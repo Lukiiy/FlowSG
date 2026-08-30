@@ -6,6 +6,7 @@ import me.lukiiy.flow.FUtils.asMini
 import me.lukiiy.flow.FlowPlayer
 import me.lukiiy.flow.component.BasePlayer
 import me.lukiiy.survivalGames.components.LastHit
+import me.lukiiy.survivalGames.components.Stats
 import me.lukiiy.survivalGames.map.Loot
 import org.bukkit.Bukkit
 import org.bukkit.Material
@@ -71,9 +72,11 @@ class Listen(private val game: Game) : Listener {
     fun death(e: PlayerDeathEvent) {
         val fp = flowPlayer(e.player) ?: return
 
-        val killer = fp.get(LastHit::class.java)?.get()?.let { Bukkit.getPlayer(it) }
+        fp.get(LastHit::class.java)?.get()?.let { Bukkit.getPlayer(it) }?.let {
+            flowPlayer(it)?.get(Stats::class.java)?.kills++
+        }
 
-        game.eliminate(fp, killer)
+        game.eliminate(fp)
     }
 
     @EventHandler
