@@ -89,7 +89,22 @@ class Listen(private val game: Game) : Listener {
 
     @EventHandler
     fun blockPlace(e: BlockPlaceEvent) {
-        if (flowPlayer(e.player) != null) e.isCancelled = true
+        val b = e.getBlock()
+        val replacedState = e.blockReplacedState
+
+        if (e.blockPlaced.type == Material.TNT) {
+            Bukkit.getRegionScheduler().run(SurvivalGames.instance, b.location) { `_`: ScheduledTask? ->
+                b.world.spawn(b.location.toCenterLocation().add(0.0, -.5, 0.0), TNTPrimed::class.java) {
+                    it.fuseTicks = 80
+                    it.source = e.getPlayer()
+                }
+
+                b.world.playSound(b.location, Sound.ENTITY_TNT_PRIMED, 1f, 1f)
+
+                b.type = replacedState.type
+                b.blockData = replacedState.blockData
+            }
+        }
     }
 
     @EventHandler
