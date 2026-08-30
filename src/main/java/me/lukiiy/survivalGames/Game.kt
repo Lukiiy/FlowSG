@@ -252,8 +252,7 @@ class Game : Minigame() {
     }
 
     fun end(winner: FlowPlayer?) {
-        if (end.get()) return
-        end.set(true)
+        if (!end.compareAndSet(false, true)) return
 
         graceCountdown?.stop()
         removeSystem(timerSystem)
