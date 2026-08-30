@@ -18,6 +18,7 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
+import org.bukkit.event.block.BlockExplodeEvent
 import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.entity.*
 import org.bukkit.event.inventory.InventoryOpenEvent
@@ -123,6 +124,16 @@ class Listen(private val game: Game) : Listener {
     @EventHandler
     fun openInv(e: InventoryOpenEvent) {
         if (game.freeze.get()) e.isCancelled = true
+    }
+
+    @EventHandler
+    fun noExplosionGrief(e: EntityExplodeEvent) {
+        e.blockList().clear()
+    }
+
+    @EventHandler
+    fun noExplosionGrief2(e: BlockExplodeEvent) {
+        e.blockList().clear()
     }
 
     private fun resolveDamager(entity: Entity): Entity? = when (entity) {
