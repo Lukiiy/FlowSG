@@ -233,7 +233,7 @@ class Game : Minigame() {
             if (c < 6) {
                 forEachPlayer {
                     it.player.apply {
-                        sendMessage("Invulnerability ends in $c seconds!".asMini().color(FDefaults.RED))
+                        sendMessage("\uD83D\uDDE1 Invulnerability ends in $c seconds!".asMini().color(FDefaults.RED))
                         playSound(this, Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.MASTER, 1f, 1f)
                     }
                 }
