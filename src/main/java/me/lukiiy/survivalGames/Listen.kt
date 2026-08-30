@@ -88,7 +88,12 @@ class Listen(private val game: Game) : Listener {
 
     @EventHandler
     fun blockBreak(e: BlockBreakEvent) {
-        if (flowPlayer(e.player) != null) e.isCancelled = true
+        if (flowPlayer(e.player) == null || e.player.gameMode == GameMode.CREATIVE) return
+        val b = e.getBlock()
+
+        if (!b.blockData.requiresCorrectToolForDrops() && b.type.hardness < Material.OAK_LEAVES.hardness) return // can break very very easy2break blocks
+
+        e.isCancelled = true
     }
 
     @EventHandler
