@@ -12,4 +12,5 @@ dependencies:
   server:
     Flow:
       load: BEFORE
+      required: true
       join-classpath: true
