@@ -36,7 +36,7 @@ class ArenaAdapter {
 
         return runCatching { copy(source, instance) }
             .onFailure { SurvivalGames.instance.logger.severe("Failed to copy map ${folder.name}: ${it.message}") }
-            .mapCatching { WorldCreator(name).createWorld() ?: throw IllegalStateException() }
+            .mapCatching { WorldCreator(name).hardcore(true).createWorld() ?: throw IllegalStateException() }
             .getOrElse {
                 runCatching { delete(instance) }
                 null
