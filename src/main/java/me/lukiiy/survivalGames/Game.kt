@@ -100,6 +100,9 @@ class Game : Minigame() {
             world.setGameRule(GameRules.LOCATOR_BAR, false)
             world.setGameRule(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, 0)
             world.setGameRule(GameRules.RANDOM_TICK_SPEED, 0)
+            world.setGameRule(GameRules.BLOCK_DROPS, false)
+
+            world.difficulty = Difficulty.HARD
         }
 
         val spawns = arena.group("spawn")
