@@ -242,14 +242,7 @@ class Game : Minigame() {
 
         getAlive().firstOrNull()?.let { player.player.teleport(it.player.location) }
 
-        if (killer != null) {
-            val killerFp = getPlayers().firstOrNull { it is FlowPlayer && it.player == killer } as? FlowPlayer
-            killerFp?.get(Stats::class.java)?.kills++
-
-            broadcast(Component.text("${player.player.name} was slain by ${killer.name}").color(NamedTextColor.GRAY))
-        } else {
-            broadcast(Component.text("${player.player.name} died").color(NamedTextColor.GRAY))
-        }
+        if (killer != null) (getPlayers().firstOrNull { it is FlowPlayer && it.player == killer } as? FlowPlayer)?.get(Stats::class.java)?.kills++
 
         val alive = getAlive()
 
