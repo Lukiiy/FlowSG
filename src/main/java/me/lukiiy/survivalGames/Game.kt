@@ -51,12 +51,27 @@ class Game : Minigame() {
         if (++tickCount % 20 != 0) return@GameHandler
 
         elapsed++
-        boards.values.forEach { b -> b.update(elapsed, showdown, showdownDelay, nextRefill) }
+
+        val remaining = if (showdown) 0 else showdownDelay - elapsed
+
+        val event: String
+        val eventRemaining: Int
+
+        if (remaining <= 60) {
+            event = "Showdown"
+            eventRemaining = remaining.coerceAtLeast(0)
+        } else {
+            event = "Refill"
+            eventRemaining = (nextRefill - elapsed).coerceAtLeast(0)
+        }
+
+        val eventtimeComponent = Component.empty().append("⏳ $event: ".asMini().color(FDefaults.DARK_BLUE)).append("%d:%02d".format(eventRemaining / 60, eventRemaining % 60).asMini())
+
+        boards.values.forEach { b -> b.update(eventtimeComponent) }
 
         if (!showdown && elapsed >= nextRefill && nextRefill < showdownDelay) {
             broadcast("⚗ Chests have been refilled!".asMini().color(FDefaults.YELLOW))
             fillChests()
-
             nextRefill += refillDelay
         }
 
@@ -70,6 +85,7 @@ class Game : Minigame() {
             }
         }
     }
+
 
     override fun listeners(): List<Listener> = listOf(Listen(this))
 
@@ -277,26 +293,11 @@ class Game : Minigame() {
     class Board(player: Player, val stats: Stats?) {
         private val board = OnlyBoard(player, "Last Stand".asMini().color(FDefaults.YELLOW).decorate(TextDecoration.BOLD))
 
-        fun update(elapsed: Int, showdown: Boolean, showdownDelay: Int, nextRefill: Int) {
+        fun update(timerLine: Component) {
             val kills = (stats?.kills ?: 0).toString()
 
-            val remaining = if (showdown) 0 else showdownDelay - elapsed
-
-            val event: String
-            val eventRemaining: Int
-
-            if (remaining <= 60) {
-                event = "Showdown"
-                eventRemaining = remaining.coerceAtLeast(0)
-            } else {
-                event = "Refill"
-                eventRemaining = (nextRefill - elapsed).coerceAtLeast(0)
-            }
-
-            val timer = "%d:%02d".format(eventRemaining / 60, eventRemaining % 60)
-
             board.updateLines(
-                Component.empty().append("⏳ $event: ".asMini().color(FDefaults.DARK_BLUE)).append(timer.asMini()),
+                timerLine,
                 Component.empty().append("\uD83D\uDDE1 Kills: ".asMini().color(FDefaults.DARK_BLUE)).append(kills.asMini())
             )
         }
