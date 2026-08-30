@@ -23,21 +23,23 @@ import java.util.concurrent.ThreadLocalRandom
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.stream.Collectors
-import kotlin.math.abs
 
 class Game : Minigame() {
     private lateinit var arena: ArenaData
-    private lateinit var centroid: Location
 
     private var elapsed = 0
     private var tickCount = 0
+    private var nextRefill = 0
 
     val freeze = AtomicBoolean(false)
     val grace = AtomicBoolean(false)
     val end = AtomicBoolean(false)
-    var showdown = false
+
+    @Volatile var showdown = false
 
     private var graceCountdown: Countdown? = null
+    private var showdownCountdown: Countdown? = null
+
     var showdownDelay = 0
     var refillDelay = 0
 
@@ -49,11 +51,13 @@ class Game : Minigame() {
         if (++tickCount % 20 != 0) return@GameHandler
 
         elapsed++
-        boards.values.forEach { b -> b.update(elapsed, showdown, showdownDelay, refillDelay) }
+        boards.values.forEach { b -> b.update(elapsed, showdown, showdownDelay, nextRefill) }
 
-        if (elapsed == refillDelay && !showdown) {
+        if (!showdown && elapsed >= nextRefill && nextRefill < showdownDelay) {
             broadcast("⚗ Chests have been refilled!".asMini().color(FDefaults.YELLOW))
             fillChests()
+
+            nextRefill += refillDelay
         }
 
         when (showdownDelay - elapsed) {
@@ -85,9 +89,9 @@ class Game : Minigame() {
         val spawns = arena.group("spawn")
         if (spawns.isEmpty()) throw MinigameException("Arena has no spawn points.")
 
-        centroid = world.spawnLocation
         showdownDelay = entry().showdownInterval.value.toInt() * 60
         refillDelay = entry().refillInterval.value.toInt() * 60
+        nextRefill = refillDelay
 
         arena.group("chest").forEach { loc ->
             val b = loc.block
@@ -121,7 +125,7 @@ class Game : Minigame() {
         }
 
         val world = arena.world.apply {
-            worldBorder.center = centroid
+            worldBorder.center = spawnLocation
         }
 
         val fallback = world.spawnLocation
@@ -151,7 +155,7 @@ class Game : Minigame() {
 
             it.attach(stats)
 
-            val spawn = if (spawns.isEmpty()) fallback else spawns[abs(spawnIndex.getAndIncrement() % spawns.size)]!!.clone().add(0.0, -.5, 0.0)
+            val spawn = if (spawns.isEmpty()) fallback else spawns[spawnIndex.getAndIncrement() % spawns.size]!!.clone().add(0.0, -.5, 0.0)
 
             it.player.apply {
                 teleportAsync(spawn).thenAccept { _ -> softReset(GameMode.SURVIVAL) }
@@ -203,9 +207,10 @@ class Game : Minigame() {
             }
         }
 
+        graceCountdown?.stop()
         grace.set(true)
 
-        graceCountdown = Countdown(SurvivalGames.instance, Duration.ofSeconds(10), { c ->
+        showdownCountdown = Countdown(SurvivalGames.instance, Duration.ofSeconds(10), { c ->
             if (c < 6) {
                 forEachPlayer {
                     it.player.apply {
@@ -216,7 +221,7 @@ class Game : Minigame() {
             }
         }, { grace.set(false) })
 
-        graceCountdown!!.start()
+        showdownCountdown!!.start()
 
         alive.forEach { it.player.teleport(spawn) }
 
@@ -248,13 +253,14 @@ class Game : Minigame() {
 
         val alive = getAlive()
 
-        if (alive.size < 2) end(alive.first())
+        if (alive.size < 2) end(alive.firstOrNull())
     }
 
     fun end(winner: FlowPlayer?) {
         if (!end.compareAndSet(false, true)) return
 
         graceCountdown?.stop()
+        showdownCountdown?.stop()
         removeSystem(timerSystem)
 
         winner?.get(Stats::class.java)?.finish(1)
@@ -278,7 +284,7 @@ class Game : Minigame() {
     class Board(player: Player, val stats: Stats?) {
         private val board = OnlyBoard(player, "Last Stand".asMini().color(FDefaults.YELLOW).decorate(TextDecoration.BOLD))
 
-        fun update(elapsed: Int, showdown: Boolean, showdownDelay: Int, refillDelay: Int) {
+        fun update(elapsed: Int, showdown: Boolean, showdownDelay: Int, nextRefill: Int) {
             val kills = (stats?.kills ?: 0).toString()
 
             val remaining = if (showdown) 0 else showdownDelay - elapsed
@@ -291,13 +297,13 @@ class Game : Minigame() {
                 eventRemaining = remaining.coerceAtLeast(0)
             } else {
                 event = "Refill"
-                eventRemaining = (refillDelay - elapsed).coerceAtLeast(0)
+                eventRemaining = (nextRefill - elapsed).coerceAtLeast(0)
             }
 
             val timer = "%d:%02d".format(eventRemaining / 60, eventRemaining % 60)
 
             board.updateLines(
-                Component.empty().append("⏳ $event: ".asMini().color(FDefaults.DARK_BLUE)).append(timer.asMini()), // + formatted timer in mm:ss
+                Component.empty().append("⏳ $event: ".asMini().color(FDefaults.DARK_BLUE)).append(timer.asMini()),
                 Component.empty().append("\uD83D\uDDE1 Kills: ".asMini().color(FDefaults.DARK_BLUE)).append(kills.asMini())
             )
         }
