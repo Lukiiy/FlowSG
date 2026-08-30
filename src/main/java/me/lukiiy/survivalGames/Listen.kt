@@ -19,6 +19,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityRegainHealthEvent
 import org.bukkit.event.entity.PlayerDeathEvent
+import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.event.player.PlayerItemConsumeEvent
 import org.bukkit.event.player.PlayerMoveEvent
 
@@ -93,6 +94,11 @@ class Listen(private val game: Game) : Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     fun consume(e: PlayerItemConsumeEvent) {
         if (e.item.isSimilar(Loot.SOUP)) e.getPlayer().heal(7.0, EntityRegainHealthEvent.RegainReason.CUSTOM)
+    }
+
+    @EventHandler
+    fun openInv(e: InventoryOpenEvent) {
+        if (game.freeze.get()) e.isCancelled = true
     }
 
     private fun resolveDamager(entity: Entity): Entity? = when (entity) {
