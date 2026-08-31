@@ -80,6 +80,16 @@ class Listen(private val game: Game) : Listener {
     }
 
     @EventHandler
+    fun respawn(e: PlayerPostRespawnEvent) {
+        val fp = flowPlayer(e.player) ?: return
+
+        e.player.apply {
+            teleportAsync(game.arena.world.spawnLocation).thenAccept { gameMode = GameMode.SPECTATOR }
+            sendMessage("You are now spectating!".asMini().color(FDefaults.RED))
+        }
+    }
+
+    @EventHandler
     fun damage(e: EntityDamageEvent) {
         if (e.entity !is Player) return
 
