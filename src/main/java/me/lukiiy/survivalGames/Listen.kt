@@ -76,6 +76,10 @@ class Listen(private val game: Game) : Listener {
             flowPlayer(it)?.get(Stats::class.java)?.kills++
         }
 
+        e.player.apply {
+            world.strikeLightningEffect(location)
+        }
+
         game.eliminate(fp)
     }
 
