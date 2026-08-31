@@ -88,7 +88,7 @@ class Listen(private val game: Game) : Listener {
         val fp = flowPlayer(e.player) ?: return
 
         e.player.apply {
-            teleportAsync(game.arena.world.spawnLocation).thenAccept { gameMode = GameMode.SPECTATOR }
+            teleportAsync(lastDeathLocation ?: game.arena.world.spawnLocation).thenAccept { gameMode = GameMode.SPECTATOR }
             sendMessage("You are now spectating!".asMini().color(FDefaults.RED))
         }
     }
