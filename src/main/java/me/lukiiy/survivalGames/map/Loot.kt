@@ -32,7 +32,7 @@ object Loot {
     fun customPot(material: Material, effectType: PotionEffectType, duration: Duration, amplifier: Int): ItemStack {
         val item = ItemStack.of(material)
         val value = effectType.key.value().replace("speed", "swiftness").replace("instant_damage", "harming")
-        val contents = PotionContents.potionContents().customName(value).addCustomEffect(PotionEffect(effectType, Tick.tick().fromDuration(duration), amplifier, true, false, true)).build()
+        val contents = PotionContents.potionContents().customName(value).addCustomEffect(PotionEffect(effectType, Tick.tick().fromDuration(duration), amplifier, false, true, true)).build()
 
         item.setData(DataComponentTypes.POTION_CONTENTS, contents)
 
