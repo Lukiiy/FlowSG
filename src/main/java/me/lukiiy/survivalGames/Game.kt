@@ -188,9 +188,27 @@ class Game : Minigame() {
 
         freeze.set(true)
 
-        Countdown(SurvivalGames.instance, Duration.ofSeconds(5), {
-            if (it == 5L) return@Countdown
-        }) {
+        Countdown(SurvivalGames.instance, Duration.ofSeconds(5), { c ->
+            val secondsLeft = (c + 1).toInt()
+
+            val color = when {
+                secondsLeft > 3 -> FDefaults.GREEN
+                secondsLeft == 2 -> FDefaults.ORANGE
+                secondsLeft == 1 -> FDefaults.RED
+                else -> FDefaults.YELLOW
+            }
+
+            // Action bar countdown :3
+            val active = "▌".repeat(secondsLeft)
+            val inactive = "▌".repeat((5 - secondsLeft))
+
+            forEachPlayer {
+                it!!.player.apply {
+                    sendActionBar("Game Start ".asMini().append("»".asMini().decorate(TextDecoration.BOLD)).appendSpace().append(active.asMini().color(color)).append(inactive.asMini().color(FDefaults.DARK_GRAY)).append(" $secondsLeft".asMini()))
+                    playSound(this, Sound.BLOCK_NOTE_BLOCK_PLING, SoundCategory.MASTER, 1f, 1f + ((5 - secondsLeft) * .15f))
+                }
+            }
+        }, {
             freeze.set(false)
 
             addSystem(timerSystem)
