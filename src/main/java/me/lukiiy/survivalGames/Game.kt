@@ -261,9 +261,7 @@ class Game : Minigame() {
         }, { grace.set(false) })
 
         showdownCountdown!!.start()
-
         alive.forEach { it.player.teleport(spawn) }
-
         world.worldBorder.size = 50.0
     }
 
