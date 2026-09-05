@@ -138,9 +138,11 @@ class Game : Minigame() {
                         sendMessage("\uD83D\uDDE1 Grace period ends in $c seconds!".asMini().color(FDefaults.RED)) // todo oooooooo
                     }
                 }
-            }, { grace.set(false) })
+            }, {
+                grace.set(false)
 
-            graceCountdown!!.start()
+                broadcast("\uD83D\uDDE1 The grace period is over!".asMini().color(FDefaults.RED))
+            })
         }
 
         val world = arena.world.apply {
