@@ -179,7 +179,7 @@ class Game : Minigame() {
             val spawn = if (spawns.isEmpty()) fallback else spawns[spawnIndex.getAndIncrement() % spawns.size]!!.clone().add(0.0, -.5, 0.0)
 
             it.player.apply {
-                teleportAsync(spawn).thenAccept { _ -> softReset(GameMode.SURVIVAL) }
+                teleportAsync(spawn).thenAccept { _ -> softReset(GameMode.ADVENTURE) }
                 setRespawnLocation(fallback, true)
 
                 boards[uniqueId] = Board(this, stats)
@@ -210,9 +210,18 @@ class Game : Minigame() {
             }
         }, {
             freeze.set(false)
-
+            graceCountdown?.start()
             addSystem(timerSystem)
-        }.start()
+
+            forEachPlayer {
+                it!!.player.apply {
+                    sendActionBar(Component.empty())
+                    playSound(this, Sound.BLOCK_NOTE_BLOCK_PLING, SoundCategory.MASTER, 1f, 2f)
+
+                    gameMode = GameMode.SURVIVAL
+                }
+            }
+        }).start()
     }
 
     override fun onStop() {
