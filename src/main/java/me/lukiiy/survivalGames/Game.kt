@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.stream.Collectors
 
 class Game : Minigame() {
-    private lateinit var arena: ArenaData
+    lateinit var arena: ArenaData
 
     private var elapsed = 0
     private var tickCount = 0
