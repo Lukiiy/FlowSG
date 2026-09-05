@@ -85,7 +85,7 @@ class Listen(private val game: Game) : Listener {
 
     @EventHandler
     fun respawn(e: PlayerPostRespawnEvent) {
-        val fp = flowPlayer(e.player) ?: return
+        if (flowPlayer(e.player) == null) return
 
         e.player.apply {
             teleportAsync(lastDeathLocation ?: game.arena.world.spawnLocation).thenAccept { gameMode = GameMode.SPECTATOR }
