@@ -1,5 +1,6 @@
 package me.lukiiy.survivalGames
 
+import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import me.lukiiy.flow.FDefaults
 import me.lukiiy.flow.FUtils.asMini
@@ -9,6 +10,7 @@ import me.lukiiy.survivalGames.components.LastHit
 import me.lukiiy.survivalGames.components.Stats
 import me.lukiiy.survivalGames.map.Loot
 import org.bukkit.Bukkit
+import org.bukkit.GameMode
 import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Entity
