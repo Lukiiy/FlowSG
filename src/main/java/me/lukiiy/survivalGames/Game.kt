@@ -278,21 +278,26 @@ class Game : Minigame() {
 
     fun getAlive(): List<FlowPlayer> = getPlayers().filterIsInstance<FlowPlayer>().filter { it.state == BasePlayer.State.PLAYING }
 
-    fun eliminate(player: FlowPlayer, killer: Player?) {
-        if (player.state != BasePlayer.State.PLAYING) return
+    fun eliminate(fp: FlowPlayer) {
+        if (fp.state != BasePlayer.State.PLAYING) return
 
-        player.get(Stats::class.java)?.finish(getAlive().size)
-        player.state = BasePlayer.State.SPECTATING
-        player.player.gameMode = GameMode.SPECTATOR
-        player.detach(LastHit::class.java)
+        fp.apply {
+            get(Stats::class.java)?.finish(getAlive().size)
+            state = BasePlayer.State.SPECTATING
+            detach(LastHit::class.java)
+        }
 
-        getAlive().firstOrNull()?.let { player.player.teleport(it.player.location) }
+        fp.player.apply {
+            scheduler.runDelayed(SurvivalGames.instance, {
+                spigot().respawn()
 
-        if (killer != null) (getPlayers().firstOrNull { it is FlowPlayer && it.player == killer } as? FlowPlayer)?.get(Stats::class.java)?.kills++
+                gameMode = GameMode.SPECTATOR
+            }, null, 5L)
+        }
 
-        val alive = getAlive()
-
-        if (alive.size < 2) end(alive.firstOrNull())
+        getAlive().let {
+            if (it.size < 2) end (it.firstOrNull())
+        }
     }
 
     fun end(winner: FlowPlayer?) {
