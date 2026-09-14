@@ -6,8 +6,6 @@ import io.papermc.paper.datacomponent.item.FoodProperties
 import io.papermc.paper.datacomponent.item.PotionContents
 import io.papermc.paper.util.Tick
 import me.lukiiy.survivalGames.SurvivalGames
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.inventory.Inventory
