@@ -19,6 +19,7 @@ tasks {
     shadowJar {
         mergeServiceFiles()
         minimize()
+        archiveClassifier.set("")
     }
 
     jar {
