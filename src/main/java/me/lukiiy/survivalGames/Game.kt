@@ -4,6 +4,7 @@ import me.lukiiy.flow.*
 import me.lukiiy.flow.FUtils.asMini
 import me.lukiiy.flow.FUtils.softReset
 import me.lukiiy.flow.component.BasePlayer
+import me.lukiiy.flow.setting.GameSetup
 import me.lukiiy.survivalGames.components.LastHit
 import me.lukiiy.survivalGames.components.Stats
 import me.lukiiy.survivalGames.map.ArenaAdapter
@@ -19,6 +20,7 @@ import org.bukkit.event.Listener
 import java.io.File
 import java.time.Duration
 import java.util.*
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ThreadLocalRandom
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -89,40 +91,44 @@ class Game : Minigame() {
 
     override fun listeners(): List<Listener> = listOf(Listen(this))
 
-    override fun prepare() {
+    override fun setup(): GameSetup {
         val mapErr = MinigameException("No arena is selected or registered.")
 
-        val map = entry().map.value
-        val source = File(ArenaAdapter.MAPS_DIR, map).takeIf { it.isDirectory } ?: throw mapErr
-        val world = SurvivalGames.instance.worldAdapter.load(source) ?: throw mapErr
+        return GameSetup({
+            val map = entry().map.value
+            val source = File(ArenaAdapter.MAPS_DIR, map).takeIf { it.isDirectory } ?: throw mapErr
+            val world = SurvivalGames.instance.worldAdapter.load(source) ?: throw mapErr
 
-        arena = ArenaData.load(map, source, world).apply {
-            world.setGameRule(GameRules.LOCATOR_BAR, false)
-            world.setGameRule(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, 0)
-            world.setGameRule(GameRules.RANDOM_TICK_SPEED, 0)
-            world.setGameRule(GameRules.BLOCK_DROPS, false)
+            arena = ArenaData.load(map, source, world).apply {
+                world.setGameRule(GameRules.LOCATOR_BAR, false)
+                world.setGameRule(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, 0)
+                world.setGameRule(GameRules.RANDOM_TICK_SPEED, 0)
+                world.setGameRule(GameRules.BLOCK_DROPS, false)
 
-            world.difficulty = Difficulty.HARD
-        }
+                world.difficulty = Difficulty.HARD
+            }
 
-        val spawns = arena.group("spawn")
-        if (spawns.isEmpty()) throw MinigameException("Arena has no spawn points.")
+            val spawns = arena.group("spawn")
+            if (spawns.isEmpty()) throw MinigameException("Arena has no spawn points.")
 
-        showdownDelay = entry().showdownInterval.value.toInt() * 60
-        refillDelay = entry().refillInterval.value.toInt() * 60
-        nextRefill = refillDelay
+            showdownDelay = entry().showdownInterval.value.toInt() * 60
+            refillDelay = entry().refillInterval.value.toInt() * 60
+            nextRefill = refillDelay
 
-        arena.group("chest").forEach { loc ->
-            val b = loc.block
-            if (ArenaData.VALID_CONTAINERS.contains(b.type) && b.state is Container) normalChests.add(b.location)
-        }
+            arena.group("chest").forEach { loc ->
+                val b = loc.block
+                if (ArenaData.VALID_CONTAINERS.contains(b.type) && b.state is Container) normalChests.add(b.location)
+            }
 
-        arena.group("midchest").forEach { loc ->
-            val b = loc.block
-            if (ArenaData.VALID_CONTAINERS.contains(b.type) && b.state is Container) centerChests.add(b.location)
-        }
+            arena.group("midchest").forEach { loc ->
+                val b = loc.block
+                if (ArenaData.VALID_CONTAINERS.contains(b.type) && b.state is Container) centerChests.add(b.location)
+            }
 
-        fillChests()
+            fillChests()
+
+            CompletableFuture.completedFuture(null)
+        })
     }
 
     override fun onStart() {
